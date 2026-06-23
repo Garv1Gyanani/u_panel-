@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolarCo | Smart Solar Solutions</title>
+
+    <!-- PWA teaser (optional) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1565c0">
+
+    <style>
+        /* -------------------------------------------------
+       Core palette & reset
+    --------------------------------------------------- */
+        :root {
+            --primary: #1565c0;
+            /* Deep blue */
+            --primary-dark: #0d47a1;
+            --secondary: #ff9800;
+            /* orange accent */
+            --bg: #f5f7fa;
+            --surface: #ffffff;
+            --text-main: #212121;
+            --text-muted: #757575;
+            --border: #e0e0e0;
+            --danger: #d32f2f;
+            --success: #388e3c;
+            --shadow: 0 2px 8px rgba(0, 0, 0, .08);
+            --radius: 8px;
+            --nav-height: 56px;
+            --bottom-nav-height: 56px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-main);
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: var(--nav-height);
+            padding-bottom: var(--bottom-nav-height);
+            /* space for bottom bar */
+        }
+
+        h1 {
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            margin: .5rem 0;
+        }
+
+        h2 {
+            font-size: clamp(1.25rem, 4vw, 1.75rem);
+            margin: .75rem 0;
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        /* -------------------------------------------------
+       Top navigation (desktop + tablet)
+    --------------------------------------------------- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-height);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: .5rem;
+        }
+
+        .nav-links a {
+            padding: .45rem .7rem;
+            border-radius: var(--radius);
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: background .2s, color .2s;
+        }
+
+        .nav-links a.active,
+        .nav-links a:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .hamburger {
+            display: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        /* Mobile drawer (off‑canvas) */
+        .mobile-drawer {
+            position: fixed;
+            top: var(--nav-height);
+            left: 0;
+            right: 0;
+            height: calc(100vh - var(--nav-height));
+            background: var(--surface);
+            box-shadow: -4px 0 12px rgba(0, 0, 0, .15);
+            transform: translateX(-100%);
+            transition: transform .3s ease;
+            padding: 1rem;
+            overflow-y: auto;
+            z-index: 999;
+        }
+
+        .mobile-drawer.open {
+            transform: translateX(0);
+        }
+
+        .mobile-drawer .nav-links {
+            flex-direction: column;
+            gap: .75rem;
+        }
+
+        .mobile-drawer .nav-links a {
+            font-size: 1.125rem;
+            padding: .75rem 1rem;
+        }
+
+        /* -------------------------------------------------
+       Main content
+    --------------------------------------------------- */
+        main {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        /* -------------------------------------------------
+       Product grid – 2‑column on mobile, 3‑column on ≥600 px
+    --------------------------------------------------- */
+        .product-grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        }
+
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+        }
+
+        .product-img-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 100%;
+            background: #fafafa;
+            overflow: hidden;
+        }
+
+        .product-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: .75rem;
+            display: flex;
+            flex-direction: column;
+            gap: .4rem;
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 600;
+            font-size: 1rem;
+            line-height: 1.2;
+        }
+
+        .price {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .add-btn {
+            margin-top: auto;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            padding: .6rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .add-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .add-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* -------------------------------------------------
+       Cart drawer (mobile) – slide‑up
+    --------------------------------------------------- */
+        .cart-drawer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--surface);
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            box-shadow: 0 -6px 24px rgba(0, 0, 0, .20);
+            transform: translateY(100%);
+            transition: transform .3s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 1001;
+            padding: 1rem;
+        }
+
+        .cart-drawer.open {
+            transform: translateY(0);
+        }
+
+        .cart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: .75rem;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 60px 1fr auto auto;
+            align-items: center;
+            gap: .75rem;
+            background: #fafafa;
+            padding: .5rem;
+            border-radius: var(--radius);
+        }
+
+        .cart-item-img {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: var(--radius);
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            font-size: .95rem;
+        }
+
+        .cart-item-price {
+            font-size: .85rem;
+            color: var(--text-muted);
+        }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            gap: .25rem;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: .2rem;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: var(--primary);
+        }
+
+        .qty-display {
+            min-width: 2rem;
+            text-align: center;
+            font-size: .95rem;
+        }
+
+        .remove-btn {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            padding: .3rem .5rem;
+            cursor: pointer;
+            font-size: .85rem;
+        }
+
+        .cart-footer {
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .checkout-btn {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            padding: .7rem 1.2rem;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .checkout-btn:hover {
+            background: #2e7d32;
+        }
+
+        /* Desktop cart (hidden on phones) – larger view */
+        .cart-desktop {
+            display: none;
+        }
+
+        @media (min-width:600px) {
+            .cart-desktop {
+                display: block;
+                margin-top: 1rem;
+            }
+
+            .cart-desktop .cart-footer {
+                margin-top: .8rem;
+            }
+
+            .cart-desktop .checkout-btn {
+                width: 100%;
+                max-width: 260px;
+            }
+        }
+
+        /* -------------------------------------------------
+       Contact form – simple layout
+    --------------------------------------------------- */
+        form#contactForm {
+            display: flex;
+            flex-direction: column;
+            gap: .9rem;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: .95rem;
+        }
+
+        input,
+        textarea {
+            padding: .55rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font: inherit;
+            resize: vertical;
+        }
+
+        textarea {
+            min-height: 100px;
+        }
+
+        button[type="submit"] {
+            background: var(--secondary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            padding: .75rem;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        button[type="submit"]:hover {
+            background: #fb8c00;
+        }
+
+        /* -------------------------------------------------
+       Toast notification
+    --------------------------------------------------- */
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(var(--bottom-nav-height)+1rem);
+            transform: translateX(-50%);
+            background: #323232;
+            color: #fff;
+            padding: .55rem 1rem;
+            border-radius: var(--radius);
+            font-size: .95rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .3s, bottom .3s;
+            z-index: 1002;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+        }
+
+        #toast.show {
+            opacity: 1;
+            bottom: 1rem;
+            visibility: visible;
+        }
+
+        /* -------------------------------------------------
+       Footer
+    --------------------------------------------------- */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            text-align: center;
+            padding: .8rem;
+            font-size: .85rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        /* -------------------------------------------------
+       Utilities
+    --------------------------------------------------- */
+        .hidden {
+            display: none !important;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* -------------------------------------------------
+       Tablet / Desktop tweaks
+    --------------------------------------------------- */
+        @media (min-width:600px) {
+            body {
+                padding-top: var(--nav-height);
+                padding-bottom: 0;
+            }
+
+            .hamburger {
+                display: none;
+            }
+
+            .mobile-drawer {
+                display: none;
+            }
+
+            /* Center the top bar */
+            .navbar {
+                border-radius: var(--radius);
+                left: 1rem;
+                right: 1rem;
+                top: 1rem;
+                width: auto;
+                margin: auto;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .cart-desktop {
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top navigation -->
+    <nav class="navbar" aria-label="Primary navigation">
+        <div class="logo" aria-label="SolarCo Home">☀️ SolarCo</div>
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false"
+            aria-controls="mobileDrawer">&#9776;</button>
+        <ul class="nav-links" id="navLinks" role="menubar">
+            <li><a href="#home" class="nav-item active" role="menuitem">Home</a></li>
+            <li><a href="#products" class="nav-item" role="menuitem">Products</a></li>
+            <li><a href="#cart" class="nav-item" role="menuitem">Cart <span id="cartCountTop">(0)</span></a></li>
+            <li><a href="#contact" class="nav-item" role="menuitem">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Mobile drawer -->
+    <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+        <ul class="nav-links">
+            <li><a href="#home" class="nav-item">Home</a></li>
+            <li><a href="#products" class="nav-item">Products</a></li>
+            <li><a href="#cart" class="nav-item">Cart <span id="cartCountDrawer">(0)</span></a></li>
+            <li><a href="#contact" class="nav-item">Contact</a></li>
+        </ul>
+    </aside>
+
+    <!-- Bottom navigation – shown only on ≤600 px -->
+    <nav class="bottom-nav" aria-label="Mobile quick links">
+        <a href="#home" class="bottom-item active" aria-current="page">
+            <!-- Home icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2h-5l-5 5z" />
+            </svg>
+            <span>Home</span>
+        </a>
+        <a href="#products" class="bottom-item">
+            <!-- Products icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            <span>Products</span>
+        </a>
+        <a href="#cart" class="bottom-item">
+            <!-- Cart icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+            <span>Cart</span>
+        </a>
+        <a href="#contact" class="bottom-item">
+            <!-- Contact icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span>Contact</span>
+        </a>
+    </nav>
+
+    <!-- Main content -->
+    <main>
+        <!-- Home -->
+        <section id="home" class="page active">
+            <header class="section-header">
+                <h1>Powering a Greener Future</h1>
+                <p>High‑efficiency solar panels built to last. Choose SolarCo for reliable energy solutions.</p>
+            </header>
+            <picture>
+                <source media="(min-width:600px)" srcset="https://picsum.photos/seed/solarhero/1200/400">
+                <img src="https://picsum.photos/seed/solarhero/600/300" alt="Solar panels on a roof"
+                    style="width:100%; border-radius:var(--radius); margin-top:1rem;">
+            </picture>
+        </section>
+
+        <!-- Products -->
+        <section id="products" class="page">
+            <header class="section-header">
+                <h2>Shop Our Panels</h2>
+                <p>Explore solar panels, kits, and mounting hardware.</p>
+            </header>
+            <div class="product-grid" id="productGrid"></div>
+        </section>
+
+        <!-- Cart -->
+        <section id="cart" class="page">
+            <header class="section-header">
+                <h2>Your Shopping Cart</h2>
+                <p>Review or modify your selections before checkout.</p>
+            </header>
+
+            <!-- Desktop cart view (grid) -->
+            <div class="cart-desktop hidden">
+                <div
+                    style="display:grid; grid-template-columns:40px 2fr 1fr 80px 40px; gap:.5rem; font-weight:600; padding:.5rem 0;">
+                    <span>#</span><span>Product</span><span>Price</span><span>Qty</span><span>—</span>
+                </div>
+                <div id="cartItemsDesktop"></div>
+                <div class="cart-footer" id="cartTotalDesktop">Total: $0.00</div>
+                <button id="checkoutBtnDesktop" class="checkout-btn">Proceed to Checkout</button>
+            </div>
+
+            <!-- Mobile trigger button -->
+            <button id="openCartBtn" class="hidden"
+                style="position:fixed;right:1rem;bottom:70px;background:var(--primary);color:#fff;border:none;border-radius:50%;width:56px;height:56px;font-size:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,.20);cursor:pointer;">
+                🛒
+            </button>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="page">
+            <header class="section-header">
+                <h2>Get In Touch</h2>
+                <p>We’d love to hear from you! Fill out the form below.</p>
+            </header>
+            <form id="contactForm" novalidate>
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" placeholder="Your full name" required autocomplete="name">
+
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+
+                <label for="message">Message</label>
+                <textarea id="message" name="message" placeholder="How can we help?" required></textarea>
+
+                <button type="submit">Send Message</button>
+            </form>
+            <p id="formStatus" class="hidden"></p>
+        </section>
+    </main>
+
+    <!-- Cart drawer (mobile) -->
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Cart items">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <button class="close-cart" id="closeCartBtn" aria-label="Close cart">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItemsMobile"></div>
+        <div class="cart-footer" id="cartTotalMobile">Total: $0.00</div>
+        <button class="checkout-btn" id="checkoutBtnMobile">Proceed to Checkout</button>
+    </aside>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <!-- Footer -->
+    <footer>© 2026 SolarCo. All rights reserved.</footer>
+
+    <!-- JavaScript -->
+    <script>
+        /* -------------------------------------------------
+           State & Data
+        --------------------------------------------------- */
+        const state = {
+            cart: JSON.parse(localStorage.getItem('solarCart') || '[]')
+        };
+
+        const products = [
+            { id: 1, name: '560W Monocrystalline', price: 449.99, img: 'https://picsum.photos/seed/panel1/300/300' },
+            { id: 2, name: '400W Polycrystalline', price: 329.50, img: 'https://picsum.photos/seed/panel2/300/300' },
+            { id: 3, name: '350W Flexible Thin‑Film', price: 279.00, img: 'https://picsum.photos/seed/panel3/300/300' },
+            { id: 4, name: '600W High‑Efficiency', price: 599.99, img: 'https://picsum.photos/seed/panel4/300/300' },
+            { id: 5, name: 'Solar Kit – 5‑Panel Starter', price: 1999.00, img: 'https://picsum.photos/seed/kit1/300/300' },
+            { id: 6, name: 'Mounting Brackets – Roof', price: 89.99, img: 'https://picsum.photos/seed/bracket/300/300' }
+        ];
+
+        function saveCart() {
+            localStorage.setItem('solarCart', JSON.stringify(state.cart));
+            updateUI();
+        }
+
+        /* -------------------------------------------------
+           Navigation – page switcher (both top & bottom)
+        --------------------------------------------------- */
+        const navItems = document.querySelectorAll('.nav-item');
+        const bottomItems = document.querySelectorAll('.bottom-item');
+        const pages = document.querySelectorAll('.page');
+        const drawer = document.getElementById('mobileDrawer');
+        const hamburger = document.getElementById('hamburger');
+
+        function showPage(hash) {
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById(hash)?.classList.add('active');
+            navItems.forEach(i => i.classList.toggle('active', i.getAttribute('href').slice(1) === hash));
+            bottomItems.forEach(i => i.classList.toggle('active', i.getAttribute('href').slice(1) === hash));
+            // close mobile drawer
+            if (drawer.classList.contains('open')) drawer.classList.remove('open');
+        }
+
+        navItems.forEach(i => i.addEventListener('click', e => {
+            e.preventDefault();
+            showPage(e.currentTarget.getAttribute('href').slice(1));
+        }));
+
+        bottomItems.forEach(i => i.addEventListener('click', e => {
+            e.preventDefault();
+            showPage(e.currentTarget.getAttribute('href').slice(1));
+        }));
+
+        hamburger.addEventListener('click', () => {
+            const open = drawer.classList.contains('open');
+            drawer.classList.toggle('open', !open);
+            hamburger.setAttribute('aria-expanded', (!open).toString());
+        });
+        drawer.querySelectorAll('.nav-item').forEach(link => {
+            link.addEventListener('click', () => {
+                drawer.classList.remove('open');
+                hamburger.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        /* -------------------------------------------------
+           Render product grid
+        --------------------------------------------------- */
+        const productGrid = document.getElementById('productGrid');
+        function renderProducts() {
+            productGrid.innerHTML = '';
+            products.forEach(p => {
+                const card = document.createElement('article');
+                card.className = 'product-card';
+                card.innerHTML = `
+          <div class="product-img-wrapper">
+            <img class="product-img" src="${p.img}" alt="${p.name}">
+          </div>
+          <div class="product-info">
+            <div class="product-name">${p.name}</div>
+            <div class="price">$${p.price.toFixed(2)}</div>
+            <button class="add-btn" data-id="${p.id}">Add to Cart</button>
+          </div>
+        `;
+                productGrid.appendChild(card);
+            });
+        }
+
+        /* -------------------------------------------------
+           Update cart UI (desktop + mobile)
+        --------------------------------------------------- */
+        const countBadgeTop = document.getElementById('cartCountTop');
+        const countBadgeDrawer = document.getElementById('cartCountDrawer');
+
+        function updateCartCounts() {
+            const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
+            countBadgeTop.textContent = `(${totalQty})`;
+            countBadgeDrawer.textContent = `(${totalQty})`;
+        }
+
+        function renderCartDesktop() {
+            const container = document.getElementById('cartItemsDesktop');
+            if (!container) return;
+            container.innerHTML = '';
+            if (state.cart.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted)">Your cart is empty.</p>';
+                return;
+            }
+            let total = 0;
+            const list = document.createElement('div');
+            state.cart.forEach((item, idx) => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                const row = document.createElement('div');
+                row.style.display = 'grid';
+                row.style.gridTemplateColumns = '40px 2fr 1fr 80px 40px';
+                row.style.gap = '.5rem';
+                row.style.alignItems = 'center';
+                row.style.padding = '.5rem 0';
+                row.innerHTML = `
+          <span>${idx + 1}</span>
+          <div>
+            <div style="font-weight:600">${item.name}</div>
+            <div style="font-size:.85rem;color:var(--text-muted)">$${item.price.toFixed(2)}</div>
+          </div>
+          <span>$${item.price.toFixed(2)}</span>
+          <div class="qty-control">
+            <button class="qty-btn" data-id="${item.id}" data-action="dec">-</button>
+            <span class="qty-display">${item.qty}</span>
+            <button class="qty-btn" data-id="${item.id}" data-action="inc">+</button>
+          </div>
+          <button class="remove-btn" data-id="${item.id}">✕</button>
+        `;
+                list.appendChild(row);
+            });
+            container.appendChild(list);
+            document.getElementById('cartTotalDesktop').textContent = `Total: $${total.toFixed(2)}`;
+        }
+
+        function renderCartMobile() {
+            const container = document.getElementById('cartItemsMobile');
+            container.innerHTML = '';
+            if (state.cart.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted); text-align:center">Your cart is empty.</p>';
+                return;
+            }
+            let total = 0;
+            state.cart.forEach(item => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                const wrapper = document.createElement('div');
+                wrapper.className = 'cart-item';
+                wrapper.innerHTML = `
+          <img class="cart-item-img" src="${products.find(p => p.id === item.id).img}" alt="${item.name}">
+          <div class="cart-item-info">
+            <span class="cart-item-name">${item.name}</span>
+            <span class="cart-item-price">$${item.price.toFixed(2)}</span>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" data-id="${item.id}" data-action="dec">-</button>
+            <span class="qty-display">${item.qty}</span>
+            <button class="qty-btn" data-id="${item.id}" data-action="inc">+</button>
+          </div>
+          <button class="remove-btn" data-id="${item.id}">✕</button>
+        `;
+                container.appendChild(wrapper);
+            });
+            document.getElementById('cartTotalMobile').textContent = `Total: $${total.toFixed(2)}`;
+        }
+
+        function updateUI() {
+            updateCartCounts();
+            renderCartDesktop();
+            renderCartMobile();
+        }
+
+        /* -------------------------------------------------
+           Add to cart
+        --------------------------------------------------- */
+        productGrid.addEventListener('click', e => {
+            if (e.target.classList.contains('add-btn')) {
+                const id = Number(e.target.getAttribute('data-id'));
+                const prod = products.find(p => p.id === id);
+                const existing = state.cart.find(i => i.id === id);
+                if (existing) {
+                    existing.qty++;
+                } else {
+                    state.cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+                }
+                saveCart();
+                showToast(`${prod.name} added to cart`);
+            }
+        });
+
+        /* -------------------------------------------------
+           Cart actions (desktop & mobile)
+        --------------------------------------------------- */
+        const cartListenersTarget = document.querySelector('#cartItemsDesktop, #cartItemsMobile');
+        cartListenersTarget?.addEventListener('click', e => {
+            const id = e.target.dataset.id;
+            if (!id) return;
+            const numericId = Number(id);
+            if (e.target.dataset.action === 'inc') {
+                const item = state.cart.find(i => i.id === numericId);
+                if (item) { item.qty++; saveCart(); }
+            } else if (e.target.dataset.action === 'dec') {
+                const item = state.cart.find(i => i.id === numericId);
+                if (!item) return;
+                if (item.qty > 1) { item.qty--; saveCart(); }
+                else {
+                    state.cart = state.cart.filter(i => i.id !== numericId);
+                    saveCart();
+                }
+            } else if (e.target.classList.contains('remove-btn')) {
+                state.cart = state.cart.filter(i => i.id !== numericId);
+                saveCart();
+            }
+        });
+
+        /* -------------------------------------------------
+           Cart drawer (mobile)
+        --------------------------------------------------- */
+        const openCartBtn = document.getElementById('openCartBtn');
+        const cartDrawer = document.getElementById('cartDrawer');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+
+        openCartBtn?.addEventListener('click', () => { cartDrawer.classList.add('open'); });
+        closeCartBtn?.addEventListener('click', () => { cartDrawer.classList.remove('open'); });
+        cartDrawer?.addEventListener('click', e => {
+            if (e.target === cartDrawer) cartDrawer.classList.remove('open');
+        });
+
+        const checkoutBtns = [document.getElementById('checkoutBtnDesktop'), document.getElementById('checkoutBtnMobile')];
+        checkoutBtns.forEach(btn => {
+            btn?.addEventListener('click', () => {
+                alert('Thank you for your order! (Your checkout flow would start here.)');
+                state.cart = [];
+                saveCart();
+                cartDrawer?.classList.remove('open');
+            });
+        });
+
+        /* -------------------------------------------------
+           Contact form
+        --------------------------------------------------- */
+        const contactForm = document.getElementById('contactForm');
+        const formStatus = document.getElementById('formStatus');
+        contactForm?.addEventListener('submit', e => {
+            e.preventDefault();
+            formStatus.textContent = 'Sending…';
+            formStatus.classList.remove('hidden');
+            setTimeout(() => {
+                formStatus.textContent = 'Message sent! We’ll get back to you soon.';
+                contactForm.reset();
+            }, 800);
+        });
+
+        /* -------------------------------------------------
+           Toast helper
+        --------------------------------------------------- */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        /* -------------------------------------------------
+           Initialize
+        --------------------------------------------------- */
+        renderProducts();
+        updateUI();
+        showPage('home');
+    </script>
+</body>
+
+</html>

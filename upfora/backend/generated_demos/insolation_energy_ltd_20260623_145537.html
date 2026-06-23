@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Insolation Energy Ltd – Scraped Industry</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+--bg:#1A1A1A;
+--bg-light:#252525;
+--text:#E0E0E0;
+--accent:#D4AF37;
+--accent-dark:#B38F2C;
+--secondary:#008080;
+--heading:#FFFFFF;
+--max-width:1200px;
+--space:2rem;
+--radius:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+font-family:Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;
+line-height:1.7;
+color:var(--text);
+background:var(--bg);
+-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,legend{
+font-family:Georgia, serif;
+font-weight:400;
+color:var(--heading);
+}
+a{color:inherit;text-decoration:none;transition:color .3s;}
+/* utilities */
+.container{max-width:var(--max-width);margin:0 auto;padding:0 1rem;}
+/* Header */
+.site-header{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid #333;}
+.nav{display:flex;justify-content:space-between;align-items:center;height:4rem;}
+.logo{font-size:1.5rem;letter-spacing:2px;text-transform:uppercase;font-weight:bold;color:var(--accent);}
+.nav-toggle{display:none;background:none;border:none;color:var(--accent);font-size:1.5rem;cursor:pointer;}
+.nav-list{display:flex;gap:1.5rem;list-style:none;align-items:center;}
+.nav-list a{font-size:.9rem;letter-spacing:1px;text-transform:uppercase;position:relative;}
+.nav-list a::after{content:'';position:absolute;left:0;bottom:-4px;width:0;height:1px;background:var(--accent);transition:wizard .3s;}
+.nav-list a:hover{color:var(--accent);text-decoration:none;}
+/* Hero */
+.hero{
+background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.7)),url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwMSIgaGVpZ2h0PSIzMDAiIHZpZXdib2xvdD0iMSI+PC9zdmc+') center/cover no-repeat;
+padding:8rem 1rem;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;height:90vh;position:relative;}
+.hero h1{
+font-size:3.5rem;line-height:1.1;margin-bottom:.5rem;max-width:12ch;text-shadow:0 2px 6px rgba(0,0,0,.6);}
+.hero .subhead{font-size:1.25rem;max-width:50ch;margin-bottom:2rem;color:#ddd;}
+.cta-btn{
+display:inline-block;padding:.75rem 2rem;background:var(--accent);color:var(--bg);font-weight:bold;letter-spacing:1px;text-transform:uppercase;border:none;border-radius:var(--radius);cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.cta-btn:hover{background:var(--accent-dark);transform:translateY(-2px);box-shadow:0 4px 15px rgba(212,175,55,.4);}
+.cta-btn:focus{outline:2px solid var(--accent);outline-offset:2px;}
+/* Proof / Trust */
+#proof{padding:var(--space)1rem;background:var(--bg-light);}
+.trust-grid{
+display:grid;grid-template-columns:repeat(auto-fit, minmax(200px,1fr));gap:2rem;text-align:center;margin-bottom:2rem;}
+.stat{display:block;font-size:3rem;color:var(--accent);margin-bottom:.5rem;}
+.trust-item{padding:1rem;border:1px solid #333;border-radius:var(--radius);transition:transform .3s;}
+.trust-item:hover{transform:translateY(-4px);box-shadow:0 6px 20px rgba(0,0,0,.4);}
+.testimonial{max-width:800px;margin:0 auto;text-align:center;font-style:italic;color:#bbb;}
+.testimonial blockquote{font-size:1.5rem;margin-bottom:1rem;position:relative;}
+.testimonial blockquote::before{content:open-quote;color:var(--accent);font-size:2rem;position:absolute;top:-1rem;left:-1rem;}
+.testimonial cite{font-size:.9rem;color:var(--accent-dark);}
+/* Services */
+#services{padding:var(--space)1rem;background:var(--bg);}
+#services h2{text-align:center;margin-bottom:2rem;font-size:2.5rem;}
+.service-flow{
+display:flex;flex-wrap:wrap;gap:2rem;justify-content:center;}
+.service-step{
+flex:1 1 300px;max-width:400px;position:relative;padding:2rem;border-left:3px solid var(--secondary);background:#151515;box-shadow:0 4px 12px rgba(0,0,0,.5);border-radius:var(--radius);transition:transform .3s;}
+.service-step:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,0,0,.7);}
+.step-number{position:absolute;top:-1rem;left:-1rem;width:2.5rem;height:2.5rem;background:var(--secondary);color:#000;font-weight:bold;font-size:1.5rem;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--bg);}
+.service-step h3{margin:1rem 0 .5rem;color:var(--accent);font-size:1.5rem;}
+.service-step p{color:#ccc;}
+/* Story */
+#story{padding:var(--space)1rem;background:var(--bg-light);}
+#story h2{text-align:center;margin-bottom:1.5rem;font-size:2.5rem;}
+.story-content{max-width:800px;margin:0 auto;font-size:1.125rem;line-height:1.8;color:#bbb;}
+.story-content p{margin-bottom:1rem;}
+/* Contact */
+#contact{padding:var(--space)1rem;background:var(--bg);}
+#contact h2{text-align:center;margin-bottom:2rem;font-size:2.5rem;}
+.contact-form{max-width:600px;margin:0 auto;display:grid;gap:1.5rem;}
+.form-group{display:flex;flex-direction:column;}
+.form-group label{font-size:.9rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem;color:var(--accent);}
+.form-group input,
+.form-group textarea{padding:.75rem;background:#222;border:1px solid #444;color:#fff;border-radius:var(--radius);font-family:inherit;font-size:1rem;transition:border .3s;}
+.form-group input:focus,
+.form-group textarea:focus{border-color:var(--accent);outline:none;}
+.submit-btn{
+align-self:start;padding:.75rem 2rem;background:var(--secondary);color:#000;border:none;border-radius:var(--radius);font-weight:bold;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.submit-btn:hover{background:#009999;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,136,136,.5);}
+.submit-btn:focus{outline:2px solid var(--accent);outline-offset:2px;}
+/* Footer */
+.site-footer{
+padding:2rem 1rem;background:#000;border-top:1px solid #222;text-align:center;color:#777;}
+.footer-nav{display:flex;justify-content:center;gap:1.5rem;margin-top:1rem;font-size:.9rem;}
+.footer-nav a{color:#aaa;}
+.footer-nav a:hover{color:var(--accent);}
+/* Mobile Nav */
+@media(max-width:768px){
+.nav-toggle{display:block;}
+.nav-list{flex-direction:column;position:absolute;top:4rem;right:0;background:var(--bg-light);width:60%;padding:1rem;border-left:1px solid #333;box-shadow:-4px 8px 12px rgba(0,0,0,.7);display:none;}
+.nav-open .nav-list{display:flex;}
+}
+/* Focus & accessibility */
+a:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px;}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const toggle=document.querySelector('.nav-toggle');
+const nav=document.querySelector('.nav');
+toggle.addEventListener('click',()=>{
+nav.classList.toggle('nav-open');
+});
+document.querySelectorAll('.nav-list a').forEach(link=>{
+link.addEventListener('click',()=>{
+if(window.innerWidth<768) nav.classList.remove('nav-open');
+});
+});
+});
+</script>
+</head>
+<body>
+<header class="site-header">
+<nav class="nav container">
+<a href="#hero" class="logo">Insolation Energy Ltd</a>
+<button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+<ul class="nav-list">
+<li><a href="#hero">Home</a></li>
+<li><a href="#proof">Proof</a></li>
+<li><a href="#services">Services</a></li>
+<li><a href="#story">Story</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+</nav>
+</header>
+
+<section id="hero" class="hero">
+<h1>Powering the Future of Scraped Energy</h1>
+<p class="subhead">Transforming waste into value with innovative recycling solutions that drive sustainable growth.</p>
+<a href="#contact" class="cta-btn">Get in Touch</a>
+</section>
+
+<section id="proof" class="proof">
+<div class="trust-grid container">
+<div class="trust-item">
+<span class="stat">98%</span>
+<p>Material Recovery Rate</p>
+</div>
+<div class="trust-item">
+<span class="stat">150,000</span>
+<p>Tons Processed Annually</p>
+</div>
+<div class="trust-item">
+<span class="stat">500+</span>
+<p>Client Partners</p>
+</div>
+</div>
+<div class="testimonial">
+<blockquote>We have never seen our scrap inventory generate such consistent returns. The Insolation team delivers transparently and on time.</blockquote>
+<cite>— Jane Doe, Procurement Lead at GreenTech</cite>
+</div>
+</section>
+
+<section id="services" class="services">
+<h2>Our Services</h2>
+<div class="service-flow container">
+<div class="service-step">
+<div class="step-number">01</div>
+<h3>Scrap Collection</h3>
+<p>We operate a fleet of insulated, low‑emission trucks that collect a wide range of scrap metals on a scheduled or just‑in‑time basis.</p>
+</div>
+<div class="service-step">
+<div class="step-number">02</div>
+<h3>Processing & Sorting</h3>
+<p>Our state‑of‑the‑art facility uses AI‑driven sorters to separate ferrous, non‑ferrous and precious metals with 99% accuracy.</p>
+</div>
+<div class="service-step">
+<div class="step-number">03</div>
+<h3>Refining & Distribution</h3>
+<p>We refine the sorted material to market specifications and connect you with verified buyers, ensuring competitive pricing and reliable delivery.</p>
+</div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>Our Story</h2>
+<div class="story-content container">
+<p>From a modest garage startup in 2010, Insolation Energy Ltd has grown into the UK's largest scrap‑to‑value platform. Founder Marco Silva observed that fragmented data left valuable material idle, and built a network that brings transparency, efficiency, and profit to every transaction.</p>
+<p>Today, we process over 150,000 tonnes each year, partner with more than 500 clients, and continuously invest in cutting‑edge technology to keep the reuse cycle closed.</p>
+</div>
+</section>
+
+<section id="contact" class="contact">
+<h2>Start a Conversation</h2>
+<form class="contact-form container" action="#" method="post">
+<div class="form-group">
+<label for="name">Name</label>
+<input type="text" id="name" name="name" required autocomplete="name">
+</div>
+<div class="form-group">
+<label for="email">Email</label>
+<input type="email" id="email" name="email" required autocomplete="email">
+</div>
+<div class="form-group">
+<label for="message">Message</label>
+<textarea id="message" name="message" rows="5" required></textarea>
+</div>
+<button type="submit" class="submit-btn">Send Message</button>
+</form>
+</section>
+
+<footer class="site-footer">
+<p>© 2024 Insolation Energy Ltd. All rights reserved.</p>
+<nav class="footer-nav">
+<a href="#hero">Home</a>
+<a href="#services">Services</a>
+<a href="#story">Story</a>
+<a href="#contact">Contact</a>
+</nav>
+</footer>
+</body>
+</html>
